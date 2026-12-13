@@ -26,6 +26,11 @@ Stop or closing the dialog ends the test. Signals also stop after 750 ms without
 
 ## The photographed box
 
+<img src="docs/images/prototype-servo-layout.jpg" alt="Top-down photo of the String Draw prototype with four corner servos, a pencil, strings, and unattached wooden arms" width="360">
+<img src="docs/images/prototype-bench-setup.jpg" alt="Wider bench photo showing the Arduino Uno and breadboard next to the String Draw box" width="360">
+
+Prototype during bench testing, before the wooden arms and strings were fitted.
+
 Use the inside top-left corner as (0, 0), with X right and Y down in millimetres. The box is assumed to measure 8 × 12.5 inches **inside**. The centred 8 × 8 inch sheet fills the width, starting 2.25 inches (57.15 mm) below the top and ending 2.25 inches above the bottom. Home is (101.6, 158.75).
 
 The bottom-left shaft centre is about **10 mm right of the left wall and 15 mm above the bottom wall**. Mirror these offsets at the other corners. The gold shaft centres are 183.2 mm apart horizontally and 287.5 mm vertically.
