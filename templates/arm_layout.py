@@ -38,8 +38,8 @@ def arm(ax,p,q,w):
 def dim(ax,p,q,txt,where,rot=0,c=gray):
     ax.annotate('',xy=p,xytext=q,arrowprops=dict(arrowstyle='<->',shrinkA=0,shrinkB=0,color=c))
     ax.text(*where,txt,ha='center',va='center',rotation=rot,color=c,weight='bold',fontsize=11)
-label(.045,.93,'String Draw   /   50 mm servo arms',23,ink,True)
-label(.045,.88,'Top view at neutral   •   40 × 40 mm drawing target   •   All dimensions in millimetres',12,gray)
+label(.045,.93,'String Draw   /   Complete box layout',23,ink,True)
+label(.045,.88,'Top view at neutral   •   All dimensions in millimetres   •   Strings run directly from each arm tip to the pencil',11,gray)
 label(.045,.81,'01    Mirror the four arms',14,ink,True)
 ax=panel([.02,.035,.405,.75],(-33,W+15),(H+35,-30))
 ax.add_patch(Rectangle((0,0),W,H,fc='#f1ecdf',ec='#777a60',lw=3))
@@ -55,6 +55,14 @@ for sx in (1,-1):
 dot(ax,(W/2,H/2),4,orange)
 ax.text(W/2+26,H/2+3,'40 × 40',ha='left',color=green,weight='bold')
 ax.text(W/2,247,'8 × 8 in paper',ha='center',color=gray,bbox=dict(facecolor='white',edgecolor='none',pad=2))
+ax.text(W/2,26,'57.15 mm top margin',ha='center',color=gray,fontsize=8)
+ax.text(W/2,H-22,'57.15 mm bottom margin',ha='center',color=gray,fontsize=8)
+ax.annotate('Each string 177.6 mm at home',xy=(50,0),xytext=(W/2,64),
+            ha='center',fontsize=8.5,color=gray,
+            bbox=dict(facecolor='white',edgecolor='none',pad=2),
+            arrowprops=dict(arrowstyle='->',color=gray))
+ax.text(W/2,H/2+44,'Pencil at (101.6, 158.75)',ha='center',color=ink,fontsize=8.5,
+        bbox=dict(facecolor='white',edgecolor='none',pad=1))
 dim(ax,(-12,0),(-12,H),'317.5',(-23,H/2),90)
 dim(ax,(0,H+18),(W,H+18),'203.2',(W/2,H+29))
 label(.46,.81,'02    Top-left servo, enlarged',14,ink,True)
@@ -79,8 +87,9 @@ b.text(65,12,'String to pencil',color=gray,size=10)
 b.text(65,5,'Box rim',color='#64684a',size=10)
 b.annotate('Shaft',xy=p,xytext=(-15,22),arrowprops=dict(arrowstyle='->',color=ink),weight='bold',zorder=7)
 label(.46,.23,'Measure from the shaft centre to the hole centre.',12,ink,True)
-label(.46,.175,'At home, the hole is 42.2 mm right and 26.9 mm up',11,gray)
-label(.46,.14,'from the top-left shaft. Mirror this at the other corners.',11,gray)
+label(.46,.185,'Shaft spacing    183.2 across × 287.5 down',11,gray)
+label(.46,.153,'At home, the A hole is 42.2 right and 26.9 up.',11,gray)
+label(.46,.122,'Mirror the arm angle at the other three corners.',11,gray)
 label(.46,.08,'Mount arms and strings above the rim.',13,orange,True)
 label(.46,.04,'Direct ties only   •   No wrap or fixed eyelets   •   Reference drawing',10,gray)
 for ext in ('svg','png'):
