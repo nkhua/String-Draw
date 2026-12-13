@@ -24,6 +24,15 @@ Use **Check continuous rotation** first. **Full pulse sweep** sends SWEEP and ra
 
 Stop or closing the dialog ends the test. Signals also stop after 750 ms without a poll. Disconnect power if needed. Upload StringDraw.ino again for the four-servo plotter and its D2 enable jumper.
 
+## Four-servo bench tests
+
+These standalone sketches exercise all four signal pins (A–D on D3, D5, D6 and D9) before the plotter mechanism is attached. Use the external servo supply and common ground described below. Remove the strings and arms, secure the servos, and keep the power cutoff within reach. Upload one sketch at a time; neither is the plotter firmware.
+
+- [FourServoTest.ino](firmware/FourServoTest/FourServoTest.ino) uses a D2-to-GND jumper as its enable switch. With D2 open, it sends no servo signals. Fit the jumper to run one sequence: 1500, 1700, 1500, 1300 and 1500 µs, held for 1, 3, 1, 3 and 1 seconds. Removing the jumper stops the sequence and releases the outputs. Open D2 before fitting it again to repeat.
+- [FourServoUsbTest.ino](firmware/FourServoUsbTest/FourServoUsbTest.ino) is controlled through a serial terminal at 115200 baud. D2 is unused. Send a single character: `?` identifies the sketch as `FOUR1`; `G` cycles the same five pulses; `N` holds neutral; `L` ramps all four toward 1300 µs; `R` and `T` ramp alternating servos in opposite directions; `S` releases the outputs. Send `K` at least every 750 ms while a test runs, or the watchdog releases them. Send `S` before changing modes. A serial terminal that cannot send repeated `K` commands is unsuitable for sustained tests.
+
+The pulse directions are electrical references, not proof that all four horns rotate in the intended physical direction. Check each mounted servo individually before attaching strings. Re-upload [StringDraw.ino](firmware/StringDraw/StringDraw.ino) for plotter operation; its D2 interlock and command protocol differ from these bench sketches.
+
 ## The photographed box
 
 <img src="docs/images/prototype-servo-layout.jpg" alt="Top-down photo of the String Draw prototype with four corner servos, a pencil, strings, and unattached wooden arms" width="360">
@@ -83,6 +92,7 @@ The centred square is limited by the continuous solution branch, clearance betwe
 - The planner assumes a point carrier, equal arm radii and straight taut strings. Servo backlash, mounting error, friction, stretch and pencil drag are unmodelled. The firmware acknowledges commands only. It cannot confirm that the pencil reached a target.
 - Run `node --test tests/motion.test.js` for geometry, calibration, model validation and HTTP tests. Run `node tests/local-ai.js` separately for two live local prompts. The latter prints the model's chosen geometry for inspection.
 - With a C++17 compiler, run `g++ -std=c++17 -Itests tests/firmware.cpp -o firmware-test.exe` and `.\firmware-test.exe`. The harness compiles the actual sketch against simulated pins, serial input and time. For a board build use `arduino-cli compile --fqbn arduino:avr:uno firmware/StringDraw` with Servo available, or pass `--library` with its installed folder. No hardware is required for compilation.
+- The bench sketches have matching host tests: compile and run `tests/four-servo-button.cpp` and `tests/four-servo-usb.cpp` the same way. They check the jumper sequence, serial commands, pulse targets and USB watchdog. Physical direction and current draw still require a powered bench check.
 
 ## Portfolio evidence
 
