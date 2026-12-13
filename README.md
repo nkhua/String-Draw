@@ -53,6 +53,10 @@ The bottom-left shaft centre is about **10 mm right of the left wall and 15 mm a
 
 ## Direct-tie arms
 
+<img src="docs/images/prototype-direct-tie-arms.jpg" alt="Assembled String Draw prototype with four wooden servo arms, strings tied to the pen, and the Arduino Uno beside the box" width="480">
+
+The assembled prototype shows how the strings run from the wooden arm tips to the pen over graph paper.
+
 Use the [arm diagram](templates/arm-layout.png) and [box layout](templates/guides.svg). The older drum template is obsolete for this setup.
 
 1. Secure each upright servo to rigid backing. Attach an extension with its string hole **50 mm from the shaft centre**. Secure against twisting. Allow clearance above the rim throughout the full motion, including strings and fasteners.
