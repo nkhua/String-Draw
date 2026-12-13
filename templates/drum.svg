@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="190mm" height="180mm" viewBox="0 0 190 180">
+<rect width="190" height="180" fill="white"/>
+<g font-family="Arial,sans-serif" fill="#202622">
+<text x="8" y="12" font-size="6" font-weight="bold">String Draw / One trial drum</text>
+<text x="8" y="21" font-size="3.5">Actual size · Print at 100% and check the scale before tracing onto cardboard.</text>
+<g stroke="#222" stroke-width=".35" fill="none">
+<circle cx="35" cy="66" r="28"/><circle cx="95" cy="66" r="25" stroke="#bc4118"/><circle cx="155" cy="66" r="28"/>
+<path d="M10 66H60M35 41V91M70 66H120M95 41V91M130 66H180M155 41V91" stroke-width=".18" stroke-dasharray="2 1"/>
+</g>
+<g font-size="3.8" text-anchor="middle"><text x="35" y="103">56 mm cheek</text><text x="95" y="103">50 mm core</text><text x="155" y="103">56 mm cheek</text></g>
+<g font-size="3.5">
+<text x="8" y="117">Align the three centres. Trace the horn holes from the actual horn. Use a single layer of string.</text>
+<text x="8" y="125">The cheeks extend past the box walls. Check for clearance above the rim before fitting.</text>
+<text x="8" y="133">Use a smaller core if needed and update the drum diameter in Setup.</text>
+</g>
+<path d="M10 150V156M10 153H110M110 150V156" stroke="#202622" stroke-width=".4"/>
+<text x="115" y="154" font-size="4">100 mm scale check</text>
+</g></svg>

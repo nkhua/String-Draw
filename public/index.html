@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>String Draw • Plotter studio</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/style.css">
+<script type="module" src="/app.js"></script>
+</head>
+<body>
+<header>
+  <div class="logo"><svg width="36" height="36" viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4">
+    <path d="M5 5L20 15 31 5M5 31L20 15 31 31"/><g fill="currentColor" stroke="none"><circle cx="5" cy="5" r="4"/><circle cx="31" cy="5" r="4"/><circle cx="5" cy="31" r="4"/><circle cx="31" cy="31" r="4"/><circle cx="20" cy="15" r="5"/></g></svg>String Draw</div>
+  <span class="badge"><i></i>Simulator</span>
+  <div class="spacer"></div>
+  <button id="setup" data-icon="sliders">Setup</button>
+  <button id="connect" data-icon="usb">Uno control</button>
+</header>
+<main>
+  <section class="panel stage">
+    <div class="stageTitle">
+      <div><div class="kicker">PLOT PREVIEW</div><h1 id="title">Bloom</h1></div>
+      <div class="spacer"></div>
+      <button id="undo" data-icon="undo" title="Undo last stroke" hidden>Undo</button>
+      <button id="zoom" title="Toggle close-up of the drawing">Zoom</button>
+      <button id="draw" data-icon="pen" aria-pressed="false">Freehand</button>
+      <button id="export" data-icon="download">Export</button>
+    </div>
+    <div id="bed">
+      <svg id="rig" role="img" aria-label="Simulated four corner cable plotter, with drawing area in the middle"></svg>
+      <div class="measure" id="boxSize"></div>
+    </div>
+    <div class="readout"><span id="pencil"><i></i>Pencil up</span><span id="position"></span><div class="spacer"></div><span id="stats"></span></div>
+    <div class="transport">
+      <button class="primary" id="play" data-icon="play">Simulate</button>
+      <button class="bare" id="reset" data-icon="reset" aria-label="Rewind" title="Rewind"></button>
+      <input id="seek" type="range" min="0" max="10000" value="0" aria-label="Simulation time">
+      <span id="time"></span>
+      <select id="rate" aria-label="Simulation speed"><option>1×</option><option>2×</option><option selected>4×</option><option>8×</option><option>16×</option></select>
+    </div>
+  </section>
+  <aside>
+    <section class="panel pad">
+      <h2 data-icon="spark">AI drawing</h2>
+      <form id="generate">
+        <textarea aria-label="Drawing description" required maxlength="400" placeholder="Describe a drawing, like a sailboat on a calm lake…"></textarea>
+        <button class="dark" data-icon="spark" id="create">Generate drawing</button>
+      </form>
+      <div class="model" id="model">Checking local AI…</div>
+      <div class="kicker">EXAMPLES</div>
+      <div id="examples"></div>
+    </section>
+    <section class="panel pad">
+      <h2 data-icon="pulse">Servo monitor <small>MG996R × 4</small></h2>
+      <div class="range"><span id="rangeInfo"></span><button id="fit">Fit to travel</button></div>
+      <div id="monitor"></div>
+      <div class="note" id="note"></div>
+      <button id="rotation" data-icon="usb" style="margin-top:12px;width:100%">Test rotation · D3</button>
+    </section>
+  </aside>
+</main>
+<div id="toast" role="status" hidden></div>
+<dialog id="rotationPanel">
+  <h2>Test rotation · D3<button class="close" aria-label="Close">×</button></h2>
+  <p>Upload the USB version of <b>RotationTest.ino</b> once, then close Serial Monitor. Use a USB data cable. Leave D2 open.</p>
+  <p>Connect only one powered servo on D3. Remove the string and arm extension. Keep fingers clear of the horn.</p>
+  <label>Test mode
+    <select id="rotationMode">
+      <option value="ROTATE">Check continuous rotation</option>
+      <option value="SWEEP">Full pulse sweep</option>
+    </select>
+  </label>
+  <p id="rotationHint"></p>
+  <p id="rotationStatus" role="status"></p>
+  <div class="actions">
+    <button id="rotationStop" disabled>Stop</button>
+    <button id="rotationStart" class="primary">Connect Uno</button>
+  </div>
+</dialog>
+<dialog id="settings">
+  <form id="dimensions">
+    <h2>Plotter setup<button type="button" class="close" aria-label="Close">×</button></h2>
+    <p>The 8 × 8 inch paper sits 2¼ inches from each end. Shaft centres are about 10 mm from the sides and 15 mm from the ends, giving 183.2 × 287.5 mm spacing.</p>
+    <p>Measure from each shaft centre to its string hole. Tie each fixed-length line directly to the pencil collar. Mount the arms above the rim.</p>
+    <div class="fields" id="geometry"></div>
+    <p id="sizeHint"></p>
+    <p>Changing the geometry clears calibration. Verify each MG996R is positional. Check clearance through the full sweep.</p>
+    <div class="actions"><button type="button" id="defaults">Use defaults</button><button type="button" id="fitSetup">Fit to travel</button><button class="primary">Apply setup</button></div>
+    <hr>
+    <p>Test square replaces the preview with a loop at 3 mm/s. Each side is 20 mm or smaller if travel is limited. Export your drawing first to keep it.</p>
+    <button type="button" id="square">Test square</button>
+  </form>
+</dialog>
+<dialog id="downloads">
+  <h2>Export drawing<button class="close" aria-label="Close">×</button></h2>
+  <p>Save the artwork or inspect the simulated motion. Angles are clockwise from neutral. Blank CSV angles indicate unreachable targets.</p>
+  <div class="actions"><button id="svg">SVG artwork</button><button id="csv">Motion CSV</button><button id="json">Project JSON</button></div>
+  <hr>
+  <label>Open saved project<input type="file" id="load" accept=".json"></label>
+</dialog>
+<dialog id="hardware">
+  <h2>Uno control<button class="close" aria-label="Close">×</button></h2>
+  <p>Direct signal pins A–D on D3, D5, D6, D9. Use a separate rated servo supply and a shared ground. Read the <a href="/guide" target="_blank">build & calibration guide</a> and upload <a href="/firmware" download="StringDraw.ino">StringDraw.ino</a> first.</p>
+  <p>Start with the pencil raised. A D2–GND jumper enables movement. Pull it or cut servo power to stop. Keep clear of moving strings.</p>
+  <details id="bench"><summary>Bench calibration · strings detached from carriage</summary>
+    <p>Test one unloaded servo at a time. Measure each angle from the 1500 µs neutral position, viewed from above. Clockwise is positive and counterclockwise is negative. Stop if the servo binds.</p>
+    <div class="actions"><select id="channel" aria-label="Calibration channel"><option>A</option><option>B</option><option>C</option><option>D</option></select>
+      <button id="testServo">Centre selected</button></div>
+    <div class="actions"><button class="jog">1200</button><button class="jog">1500</button><button class="jog">1800</button></div>
+  </details>
+  <label>Test pulse range (µs)<select id="span"><option value="300">1200 – 1800</option><option value="400">1100 – 1900</option><option value="500">1000 – 2000</option></select></label>
+  <p>Enter signed degrees from neutral. Clockwise is positive when viewed from above.</p>
+  <div id="measurements"></div>
+  <label class="check"><input id="verified" type="checkbox">I verified directions, tension, clearance and power. The unloaded pencil is raised and all arms are at their mirrored neutral positions.</label>
+  <div id="message" role="status"></div>
+  <div class="actions"><button id="stop" disabled>Stop</button><button id="run" class="primary">Check & connect</button><button id="next" class="primary" hidden>Continue</button></div>
+</dialog>
+</body>
+</html>
