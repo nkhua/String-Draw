@@ -16,7 +16,7 @@ const icons={
 const icon=k=>`<svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="${['play','pause'].includes(k)?'currentColor':'none'}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${icons[k]}"/></svg>`
 document.querySelectorAll('[data-icon]').forEach(e=>e.insertAdjacentHTML('afterbegin',icon(e.dataset.icon)))
 let config={...defaults}, drawing={name:'Bloom',strokes:examples.Bloom}, job
-let time=0,playing=false,last=0, editing=false, draft=null, toastTimer
+let time=0,playing=false,last=0, editing=false, draft=null, toastTimer, live
 const rig=$('rig')
 let zoomed=false
 $('zoom').onclick=()=>{zoomed=!zoomed;stage()}
@@ -99,12 +99,19 @@ function stage(){
   $('note').textContent=(!job?'Drag on the paper to sketch.':job.paths.length>1?`${job.paths.length-1} manual pencil lift${job.paths.length===2?'':'s'} between strokes.`:'Single continuous stroke.')+(fits?' Positive angles turn clockwise from neutral.':' A dash means the tip cannot reach that point.')
   for(const b of $('examples').children) b.classList.toggle('selected',examples[b.textContent]===drawing.strokes)
   $('undo').hidden=!editing
-  $('undo').disabled=!job
   $('draw').setAttribute('aria-pressed',editing)
   $('draw').innerHTML=icon('pen')+(editing?'Done':'Freehand')
   rig.classList.toggle('edit',editing)
-  for(const id of ['play','reset','seek','export','connect']) $(id).disabled=!job
+  updateControls()
   showTime()
+}
+function updateControls(){
+  const active=live?.active===true
+  for(const id of ['play','reset','seek','export','connect','undo']) $(id).disabled=!job || active
+  for(const id of ['setup','draw','fit','rotation','rate','create']) $(id).disabled=active
+  $('generate').querySelector('textarea').disabled=active
+  for(const button of $('examples').children) button.disabled=active
+  $('seek').setAttribute('aria-label',live?'Uno plot progress':'Simulation time')
 }
 function readPose(p,down){
   const scale=Math.min(2,config.side/(zoomed?75:24))
@@ -125,8 +132,8 @@ function readPose(p,down){
 }
 function showTime(){
   const s=job?sample(job,time):{p:center(config),down:false,ink:0}
-  readPose(s.p,s.down)
-  $('preview').setAttribute('opacity',time>0?.18:1)
+  readPose(live?.p??s.p,live?.down??s.down)
+  $('preview').setAttribute('opacity',live || time>0?.18:1)
   // Separate subpaths restart SVG dash patterns, so clip progress per stroke.
   $('ink').setAttribute('d',time>0?traced(s):'')
   $('seek').value=job?10000*time/job.duration:0
@@ -134,12 +141,19 @@ function showTime(){
 }
 function traced(s){
   if(time>=job.duration) return $('preview').getAttribute('d')
-  return job.trace.slice(0,job.offsets[s.index])+(s.down?'L'+s.p:'')
+  const drawing=s.down && time>job.segments[s.index].start
+  return job.trace.slice(0,job.offsets[s.index])+(drawing?'L'+s.p:'')
 }
 function pause(){
   playing=false
   cancelAnimationFrame(lastFrame)
   $('play').innerHTML=icon('play')+(time>0 && time<job?.duration?'Resume':'Simulate')
+}
+function clearLive(){
+  if(!live) return
+  live=null
+  $('liveControls').hidden=true
+  updateControls()
 }
 let lastFrame
 function tick(now){
@@ -151,6 +165,7 @@ function tick(now){
   else lastFrame=requestAnimationFrame(tick)
 }
 function install(next,c=config,edit=false){
+  if(live?.active || $('hardware').open) throw Error('Finish Uno control before changing the drawing.')
   const j=next.strokes.length?plan(next.strokes,c,next.placed):null
   if(!j && !edit) throw Error('The drawing is empty.')
   if(j){
@@ -163,6 +178,7 @@ function install(next,c=config,edit=false){
     })
     j.trace=prefix
   }
+  clearLive()
   time=0
   pause()
   job=j; drawing=next; editing=edit; config=c; draft=null
@@ -170,14 +186,15 @@ function install(next,c=config,edit=false){
 }
 $('play').onclick=()=>{
   if(playing) return pause()
+  clearLive()
   if(editing) install(drawing)
   if(time>=job.duration) time=0
   last=performance.now();playing=true
   $('play').innerHTML=icon('pause')+'Pause'
   lastFrame=requestAnimationFrame(tick)
 }
-$('reset').onclick=()=>{time=0;pause();showTime()}
-$('seek').oninput=()=>{time=job.duration*$('seek').value/10000;pause();showTime()}
+$('reset').onclick=()=>{clearLive();time=0;pause();showTime()}
+$('seek').oninput=()=>{clearLive();time=job.duration*$('seek').value/10000;pause();showTime()}
 $('monitor').innerHTML=corners.map((name,i)=>`<div class="servo"><b>${'ABCD'[i]}</b>${name}<span id="len${i}"></span><span id="deg${i}"></span></div>`).join('')
 for(const [name,strokes] of Object.entries(examples)){
   const button=document.createElement('button')
@@ -329,7 +346,7 @@ $('generate').onsubmit=async e=>{
     const res=await fetch('/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt}),signal:controller.signal})
     const data=await res.json()
     if(!res.ok) throw Error(data.error)
-    if(drawing!==original || $('hardware').open) return toast('Preview changed. Generate again to replace it.')
+    if(drawing!==original || $('hardware').open || live?.active) return toast('Preview changed. Generate again to replace it.')
     install({name:prompt.slice(0,60),strokes:data.strokes})
   } catch(err){if(err.name!=='AbortError') toast(err.message)}
   finally {pending=null;$('create').innerHTML=icon('spark')+'Generate drawing';checkAI()}
@@ -337,5 +354,27 @@ $('generate').onsubmit=async e=>{
 try {install(drawing,JSON.parse(localStorage.getItem('geometry-arms-v3'))||config)}
 catch{install(drawing,defaults)}
 checkAI()
-wireControls(()=>{pause();return {job,config}})
+wireControls(()=>{pause();return {job,config}}, {
+  start(){
+    time=0
+    pause()
+    editing=false;draft=null
+    live={p:center(config),down:false,active:true}
+    stage()
+  },
+  move(frame){
+    time=frame.time
+    live.p=frame.p
+    live.down=frame.down
+    showTime()
+  },
+  pencil(down){
+    live.down=down
+    readPose(live.p,down)
+  },
+  finish(){
+    live.active=false
+    updateControls()
+  }
+})
 

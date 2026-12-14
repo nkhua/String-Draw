@@ -89,6 +89,10 @@ The centred square is limited by the continuous solution branch, clearance betwe
 5. With power off, attach lines at neutral with the pencil fixed at home. Check clearance, release the fixture and keep the pencil raised. Choose Test square and run the first loop above the page. Check for slack or binding and disconnect power if anything strains. Then test on paper before moving to 40 mm.
 6. **Stop** ends streaming. Removing D2's jumper disables the signal outputs. The firmware also drops signals on malformed commands or a 750 ms communication lapse. These mechanisms cannot disconnect electrical power. Cut the external supply if motion is abnormal. Never adjust or untangle a powered mechanism. Re-centre before each restart.
 
+### Watch a hardware run in the studio
+
+Generate a drawing or select an example, then use **Uno control → Check & connect → Enable four** with your measured calibration. The live controls appear beside the plot preview. Use **Move to start**, then follow the pencil prompts there. The pale outline shows the planned artwork. The pencil, arms and timeline follow each movement the Uno accepts, and the dark trace grows only during pencil-down moves. Stop or a communication error leaves the last acknowledged position and partial trace on screen. The preview tracks commanded targets, so use the actual mechanism to judge where the pencil went.
+
 ## Engineering notes and verification
 
 - `ai.js` calls the local model. `public/art.js` decodes a restricted drawing language. `public/motion.js` validates, scales and samples geometry, including pencil-up travel back to centre. `public/serial.js` checks the entire stream before connection and requires a separate operator enable. No unattended start.

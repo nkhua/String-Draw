@@ -27,8 +27,12 @@
       <button id="draw" data-icon="pen" aria-pressed="false">Freehand</button>
       <button id="export" data-icon="download">Export</button>
     </div>
+    <section id="liveControls" aria-label="Live Uno preview" hidden>
+      <h2>Live Uno preview</h2>
+      <p>Shows movement commands accepted by the Uno.</p>
+    </section>
     <div id="bed">
-      <svg id="rig" role="img" aria-label="Simulated four corner cable plotter, with drawing area in the middle"></svg>
+      <svg id="rig" role="img" aria-label="Four-corner cable plotter preview, with the drawing area in the middle"></svg>
       <div class="measure" id="boxSize"></div>
     </div>
     <div class="readout"><span id="pencil"><i></i>Pencil up</span><span id="position"></span><div class="spacer"></div><span id="stats"></span></div>
@@ -107,14 +111,18 @@
     <p>Test one unloaded servo at a time. Measure each angle from the 1500 µs neutral position, viewed from above. Clockwise is positive and counterclockwise is negative. Stop if the servo binds.</p>
     <div class="actions"><select id="channel" aria-label="Calibration channel"><option>A</option><option>B</option><option>C</option><option>D</option></select>
       <button id="testServo">Centre selected</button></div>
-    <div class="actions"><button class="jog">1200</button><button class="jog">1500</button><button class="jog">1800</button></div>
+    <div class="actions"><button class="jog">1300</button><button class="jog">1500</button><button class="jog">1700</button></div>
   </details>
-  <label>Test pulse range (µs)<select id="span"><option value="300">1200 – 1800</option><option value="400">1100 – 1900</option><option value="500">1000 – 2000</option></select></label>
+  <label>Test pulse range (µs)<select id="span"><option value="200">1300 – 1700</option><option value="300">1200 – 1800</option><option value="400">1100 – 1900</option><option value="500">1000 – 2000</option></select></label>
   <p>Enter signed degrees from neutral. Clockwise is positive when viewed from above.</p>
   <div id="measurements"></div>
   <label class="check"><input id="verified" type="checkbox">I verified directions, tension, clearance and power. The unloaded pencil is raised and all arms are at their mirrored neutral positions.</label>
-  <div id="message" role="status"></div>
-  <div class="actions"><button id="stop" disabled>Stop</button><button id="run" class="primary">Check & connect</button><button id="next" class="primary" hidden>Continue</button></div>
+  <div id="setupPlotControls">
+    <div id="plotControls">
+      <div id="message" role="status"></div>
+      <div class="actions"><button id="stop" disabled>Stop</button><button id="run" class="primary">Check & connect</button><button id="next" class="primary" hidden>Continue</button></div>
+    </div>
+  </div>
 </dialog>
 </body>
 </html>

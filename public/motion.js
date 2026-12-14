@@ -169,7 +169,7 @@ export function pulses(c,p,cal) {
   return pose(c,p).map(({angle},i)=>{
     const {minus,plus,span} = cal[i]
     if (![minus,plus].every(n=>Number.isFinite(n) && Math.abs(n)>=1 && Math.abs(n)<=90)
-      || ![300,400,500].includes(span) || minus*plus>=0) throw Error('Enter opposite signed angles for servo '+'ABCD'[i]+'.')
+      || ![200,300,400,500].includes(span) || minus*plus>=0) throw Error('Enter opposite signed angles for servo '+'ABCD'[i]+'.')
     const low = angle*minus>0
     const ratio = angle/(low?minus:plus)
     if (ratio>.900001) throw Error('Servo '+'ABCD'[i]+' needs more travel. Reduce drawing scale in Setup.')
@@ -187,29 +187,31 @@ export function* frames(job,c,cal) {
     if(p.some((n,i)=>!Number.isFinite(n) || Math.abs(n-home[i])>side/2+1e-7))
       throw Error('Path leaves the calculated hardware area.')
   }
-  let prev=[1500,1500,1500,1500]
+  let prev=[1500,1500,1500,1500], time=0
   if (job.duration>900) throw Error('Keep hardware jobs under 15 minutes.')
   for (const [index,path] of job.paths.entries()) {
     const before=index ? job.paths[index-1].at(-1) : center(c)
-    yield* run([before,path[0]])
+    yield* run([before,path[0]],false)
     yield {action:'lower',index}
-    yield* run(path)
+    yield* run(path,true)
     yield {action:'lift',index}
   }
-  yield* run([job.paths.at(-1).at(-1),center(c)])
+  yield* run([job.paths.at(-1).at(-1),center(c)],false)
 
-  function* run(path) {
+  function* run(path,down) {
     for (let i=1;i<path.length;i++) {
       const a=path[i-1],b=path[i]
-      const steps = Math.max(1,Math.ceil(distance(a,b)/(c.speed*.02)))
+      const length=distance(a,b), duration=length/c.speed
+      const steps = Math.max(1,Math.ceil(length/(c.speed*.02)))
       for (let j=1;j<=steps;j++) {
         const p=interpolate(a,b,j/steps)
         const values=pulses(c,p,cal)
         if (values.some((v,k)=>Math.abs(v-prev[k])>10))
           throw Error('Pulse change too fast. Reduce speed in Setup.')
-        yield {p,values}
+        yield {p,values,down,time:time+duration*(j/steps)}
         prev=values
       }
+      time+=duration
     }
   }
 }

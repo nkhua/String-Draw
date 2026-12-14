@@ -109,8 +109,35 @@ test('all supplied drawings are bounded and generate valid frames and manual cha
     near(distance(last,center(c)),0)
   }
 })
+test('plot frames carry the corresponding path position and pencil state through a shared endpoint',()=>{
+  const config={...c,side:6}
+  const job=plan([[[0,0],[1,0]],[[1,0],[1,1]]],config)
+  let down=false, time=0, last, sharedTravel=false
+  for(const frame of frames(job,config,cal)){
+    if(frame.action){
+      down=frame.action==='lower'
+      assert.deepEqual(last.p,job.paths[frame.index].at(down?0:-1))
+      continue
+    }
+    assert.equal(frame.down,down)
+    near(distance(frame.p,sample(job,frame.time).p),0)
+    assert.ok(frame.time>=time && frame.time-time<=.020001)
+    if(!down && frame.time===time) sharedTravel=true
+    time=frame.time
+    last=frame
+  }
+  assert.ok(sharedTravel)
+  near(time,job.duration)
+  assert.deepEqual(last.p,center())
+  assert.equal(last.down,false)
+})
 test('different servo directions, asymmetric calibration and range refusal',()=>{
   assert.deepEqual(pulses(c,center(c),cal),[1500,1500,1500,1500])
+  const benchRange=cal.map(() => ({minus:18,plus:-17,span:200}))
+  const small={...c,side:10,speed:1}
+  const commands=[...frames(plan(square,small),small,benchRange)].filter(f=>f.values)
+  assert.ok(commands.some(f=>f.values.some(v=>v!==1500)))
+  assert.ok(commands.every(f=>f.values.every(v=>v>=1320 && v<=1680)))
   assert.ok(pulses(c,[101.6,149],cal)[0]<1500)
   assert.ok(pulses(c,[101.6,149],cal)[1]<1500)
   for(const mod of [{minus:0},{minus:20},{minus:-10},{span:800},{plus:NaN}]){

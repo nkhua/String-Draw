@@ -35,6 +35,11 @@ h1{font-size:24px;letter-spacing:-.8px;line-height:1.4;overflow:hidden;text-over
 #pencil{gap:7px}
 #pencil i{background:#a2a9a3}
 #pencil.down i,.model.live i{background:#229869}
+#liveControls{padding:14px clamp(12px,3vw,24px);background:#f5f8f4;border-bottom:1px solid var(--line)}
+#liveControls p{margin-top:3px;font-size:13px;color:var(--soft)}
+#liveControls #plotControls{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-top:8px}
+#liveControls #message,#liveControls .actions{margin:0}
+#liveControls .actions{margin-left:auto}
 .transport{padding:20px 24px;gap:14px}
 #play{min-width:120px;height:44px}
 .bare,.close{border:0;padding:0;width:34px}

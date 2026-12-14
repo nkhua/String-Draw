@@ -53,8 +53,9 @@ class Link {
   }
 }
 
-export function wireControls(snapshot){
+export function wireControls(snapshot,preview){
   wireRotation(snapshot)
+  const hardware=$('hardware'), controls=$('plotControls'), live=$('liveControls')
   let link,context,advance=false,target=1500
   const inputs=()=>Array.from($('measurements').querySelectorAll('input'))
   const span=()=>Number($('span').value)
@@ -71,11 +72,14 @@ export function wireControls(snapshot){
   measurements()
   $('connect').onclick=()=>{
     context=snapshot()
+    $('setupPlotControls').append(controls)
+    live.hidden=true
+    $('run').hidden=false
     $('verified').checked=false
     const fits=reach(context.config).fits
     $('run').disabled=!fits
     setMessage(fits?'Disconnected. No movement until you explicitly enable the Uno.':'Preview only. Use Fit to travel to allow a run. Bench calibration is available.')
-    $('hardware').showModal()
+    hardware.showModal()
   }
   function lock(busy,testing=false){
     for(const el of [...inputs(),$('span'),$('channel'),$('verified'),$('testServo'),$('run')]) el.disabled=busy
@@ -90,9 +94,9 @@ export function wireControls(snapshot){
     link.stopped=true
     setMessage('Stopping. Remove the enable jumper if motion continues.')
   }
-  $('hardware').onclose=stop
-  $('hardware').oncancel=stop
-  $('hardware').querySelector('.close').onclick=()=>{if(link) stop();else $('hardware').close()}
+  hardware.onclose=()=>{if(hardware.contains(controls)) stop()}
+  hardware.oncancel=stop
+  hardware.querySelector('.close').onclick=()=>{if(link) stop();else hardware.close()}
   $('stop').onclick=stop
   $('next').onclick=()=>{advance=true;$('next').hidden=true}
   jogs.forEach(el=>el.onclick=()=>{target=Number(el.textContent)})
@@ -100,6 +104,7 @@ export function wireControls(snapshot){
   document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
 
   async function hold(text,button){
+    if(link.stopped) throw Error('Stopped.')
     advance=false
     setMessage(text)
     $('next').textContent=button
@@ -118,6 +123,7 @@ export function wireControls(snapshot){
     const channel=$('channel').selectedIndex
     const cal=Array.from({length:4},(_,i)=>({minus:inputs()[2*i].valueAsNumber,
       plus:inputs()[2*i+1].valueAsNumber,span:span()}))
+    let tracing=false
     try{
       if(!test){
         if(!$('verified').checked) throw Error('Verify the checklist before connecting.')
@@ -153,26 +159,39 @@ export function wireControls(snapshot){
         }
         throw Error('Bench test timed out.')
       }
-      await hold('Verify all four arms are at their mirrored neutral positions. Keep the pencil raised.','Move to start')
+      live.append(controls)
+      $('run').hidden=true
+      live.hidden=false
+      hardware.close()
+      preview.start()
+      tracing=true
+      const ready=hold('Verify all four arms are at their mirrored neutral positions. Keep the pencil raised.','Move to start')
+      $('next').focus()
+      await ready
+      setMessage('Travelling with pencil raised…')
       for (const frame of frames(job,config,cal)) {
         if(frame.action){
           await wait(200)
           const down=frame.action==='lower'
           await hold(`Stroke ${frame.index+1} of ${job.paths.length}. ${down?'Lower':'Raise'} the pencil, then keep hands clear.`,down?'Draw stroke':'Travel')
+          preview.pencil(down)
           setMessage(down?'Drawing stroke '+(frame.index+1)+'…':'Travelling with pencil raised…')
         }else{
           await wait(22)
           await link.send('M '+frame.values.join(' '))
+          preview.move(frame)
         }
       }
       await wait(250)
-      setMessage('Job sent. Check that the carriage returned to centre.')
+      if(link.stopped) throw Error('Stopped.')
+      setMessage('All moves accepted. Check that the carriage returned to centre.')
     } catch(e){setMessage(link?.stopped?'Stopped. Re-centre and check tension before restarting.':e.message)}
     finally{
       if(link) await link.close()
       link=null;advance=false
       lock(false)
       $('verified').checked=false
+      if(tracing) preview.finish()
     }
   }
   $('run').onclick=()=>operate(false)
